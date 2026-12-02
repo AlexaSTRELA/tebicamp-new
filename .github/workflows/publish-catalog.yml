@@ -36,3 +36,5 @@ jobs:
             git commit -m 'Sync public caravan catalog and locally hosted photos'
             git push
           fi
+
+# Publication requested after the LMC gallery update on 2026-12-02.
