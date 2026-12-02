@@ -99,7 +99,6 @@ window.TB_CATALOG = (() => {
       if (!Array.isArray(index)) index = await rest(params);
       return Array.isArray(index) ? index : null;
     };
-    const toItems = rows => publicRows(rows).map(row => normalizePhotos(row, url => url));
     // The local snapshot is served from tebicamp.ru and already contains
     // mirrored image paths. Paint it first; the live database is revalidated
     // in the background so a slow or stalled connection cannot block cards.
