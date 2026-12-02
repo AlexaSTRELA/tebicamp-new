@@ -82,10 +82,18 @@ window.TB_CATALOG = (() => {
     'sold_at','created_at','updated_at'
   ];
   async function loadCatalog() {
-    const index = await rest({
+    const params = {
       select: listFields.join(','),
       order: 'display_order.asc,created_at.desc,slug.asc'
-    });
+    };
+    let index = null;
+    const warmRequest = window.TB_CATALOG_WARM_REQUEST;
+    if (warmRequest) {
+      window.TB_CATALOG_WARM_REQUEST = null;
+      try { index = await warmRequest; } catch {}
+    } else {
+      index = await rest(params);
+    }
     if (!Array.isArray(index)) {
       const mirror = await snapshot();
       if (mirror) return { items: mirror.rows, source: 'mirror' };
