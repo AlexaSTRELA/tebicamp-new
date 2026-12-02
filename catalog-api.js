@@ -104,6 +104,7 @@ window.TB_CATALOG = (() => {
     // mirrored image paths. Paint it first; the live database is revalidated
     // in the background so a slow or stalled connection cannot block cards.
     const mirror = await snapshot();
+    const toItems = rows => publicRows(rows).map(row => normalizePhotos(row, url => mirror?.photo(url) || url));
     if (mirror?.rows?.length) {
       const refresh = loadLive().then(index => Array.isArray(index) ? {
         items: toItems(index), source: 'live'
