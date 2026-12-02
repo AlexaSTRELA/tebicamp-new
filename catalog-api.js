@@ -26,9 +26,9 @@ window.TB_CATALOG = (() => {
     return rows.filter(row => row?.is_published === true && statuses.includes(row.status) && safeSlug(row.slug));
   }
 
-  async function read(url, options, parse) {
+  async function read(url, options, parse, timeoutMs = 3500) {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 3500);
+    const timeout = setTimeout(() => controller.abort(), timeoutMs);
     try {
       const response = await fetch(url, { ...options, credentials: 'omit', signal: controller.signal });
       if (!response.ok) throw new Error(`Catalog HTTP ${response.status}`);
@@ -38,6 +38,28 @@ window.TB_CATALOG = (() => {
       return null;
     } finally {
       clearTimeout(timeout);
+    }
+  }
+
+  async function readLiveRows(response) {
+    if (!response.body?.getReader) return publicRows(await response.json());
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let body = '';
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        body += decoder.decode(value, { stream: !done });
+        if (done) return publicRows(JSON.parse(body));
+        if (!body.trimEnd().endsWith(']')) continue;
+        let rows;
+        try { rows = JSON.parse(body); } catch { continue; }
+        // Some connections deliver the full JSON but never close the response.
+        reader.cancel().catch(() => {});
+        return publicRows(rows);
+      }
+    } finally {
+      reader.releaseLock();
     }
   }
 
@@ -99,7 +121,7 @@ window.TB_CATALOG = (() => {
     catalogRequest ||= Promise.all([
       read(`${base}/rest/v1/catalog_items?${query}`, {
         cache: 'no-store', headers: { apikey: publishableKey, Accept: 'application/json' }
-      }, async response => publicRows(await response.json())),
+      }, readLiveRows, 6000),
       snapshot()
     ]).then(([live, mirror]) => {
       if (live) {
