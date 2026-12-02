@@ -1887,10 +1887,9 @@ body{
 <style>@media(max-width:900px){.hero .subtitle .tb-comfort-phrase{white-space:nowrap}}</style>
 <link rel="stylesheet" href="portrait-fit.css?v=20261111-square-1">
 <style id="tebicamp-stock-uniform">
-/* The static card is only a cloning template, never public inventory. */
-#caravanCards .photo,#caravanCards .photo.tb-portrait-frame{aspect-ratio:16/9!important;height:auto!important;min-height:0!important;max-height:none!important;flex:0 0 auto;overflow:hidden}
-#caravanCards .photo img{width:100%!important;height:100%!important;display:block;object-position:center}
-#caravanCards .photo.tb-portrait-frame img{object-fit:contain!important}
+/* One square cover frame for every homepage caravan card. */
+#caravanCards .photo{aspect-ratio:1/1!important;height:auto!important;min-height:0!important;max-height:none!important;flex:0 0 auto;overflow:hidden;background:linear-gradient(145deg,#193c43 0%,#102b32 100%)}
+#caravanCards .photo img{width:100%!important;height:100%!important;display:block;object-fit:contain!important;object-position:center;background:linear-gradient(145deg,#193c43 0%,#102b32 100%)}
 #caravanCards .tb-stock-loading{margin:18px 0;color:var(--muted);font-size:15px;line-height:1.5}
 @media(min-width:681px){#caravanCards .model{min-height:2.2em}}
 </style>
