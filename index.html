@@ -48,6 +48,7 @@ ym(111944756, 'init', {
   const query = new URLSearchParams({
     is_published: 'eq.true',
     status: 'in.(available,in_transit,sold)',
+    apikey: key,
     select: fields,
     order: 'display_order.asc,created_at.desc,slug.asc'
   });
@@ -56,7 +57,7 @@ ym(111944756, 'init', {
   window.TB_CATALOG_WARM_REQUEST = fetch(base + '/rest/v1/catalog_items?' + query, {
     cache: 'no-store',
     credentials: 'omit',
-    headers: { apikey: key, Accept: 'application/json' },
+    headers: { Accept: 'application/json' },
     signal: controller.signal,
     priority: 'high'
   }).then(response => {
