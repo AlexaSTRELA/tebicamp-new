@@ -63,16 +63,12 @@
    const contact=el.querySelector('.actions .open-contact-modal');if(contact)contact.dataset.caravan=item.name;
    return el;
  }
- try{
-   const {items: loaded,source}=await C.load();
-   let items=loaded;
+  function render(items){
    items=items.filter(x=>x.is_published!==false&&(x.status==='available'||x.status==='in_transit'));
    const nodes=items.map(make).filter(Boolean);
    root.setAttribute('aria-busy','false');
-   if(source==='mirror')for(const el of nodes){const badge=el.querySelector('.badge-row .badge');if(badge)badge.textContent='Наличие уточняйте';}
    if(nodes.length)root.replaceChildren(...nodes);
    else root.replaceChildren(node('p','', 'Сейчас нет опубликованных караванов в наличии. Следите за обновлениями.'));
-   // Keep desktop carousel dots in sync when the number of caravans changes.
    const pager=document.querySelector('#caravans .pager');
    if(pager){
      const updatePager=()=>{
@@ -87,6 +83,11 @@
      };
      updatePager();window.addEventListener('resize',updatePager);
    } else root.dispatchEvent(new Event('scroll'));
+ }
+ try{
+   const result=await C.load();
+   render(result.items);
+   result.refresh?.then(fresh=>{if(fresh?.items)render(fresh.items);}).catch(()=>{});
  }catch(err){
    console.warn('TEBICAMP: ошибка загрузки караванов',err);
    root.setAttribute('aria-busy','false');
