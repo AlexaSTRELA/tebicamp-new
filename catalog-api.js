@@ -86,23 +86,42 @@ window.TB_CATALOG = (() => {
       select: listFields.join(','),
       order: 'display_order.asc,created_at.desc,slug.asc'
     };
-    let index = null;
-    const warmRequest = window.TB_CATALOG_WARM_REQUEST;
-    if (warmRequest) {
-      window.TB_CATALOG_WARM_REQUEST = null;
-      try {
-        const response = await warmRequest;
-        if (response?.ok) index = await readLiveRows(response);
-      } catch {}
+    const loadLive = async () => {
+      let index = null;
+      const warmRequest = window.TB_CATALOG_WARM_REQUEST;
+      if (warmRequest) {
+        window.TB_CATALOG_WARM_REQUEST = null;
+        try {
+          const response = await warmRequest;
+          if (response?.ok) index = await readLiveRows(response);
+        } catch {}
+      }
+      if (!Array.isArray(index)) index = await rest(params);
+      return Array.isArray(index) ? index : null;
+    };
+    const livePromise = loadLive();
+    const mirrorPromise = snapshot();
+    const first = await Promise.race([
+      livePromise.then(index => ({ type: 'live', index })),
+      mirrorPromise.then(mirror => ({ type: 'mirror', mirror }))
+    ]);
+    const toItems = rows => publicRows(rows).map(row => normalizePhotos(row, url => url));
+    if (first.type === 'live' && Array.isArray(first.index)) {
+      return { items: toItems(first.index), source: 'live' };
     }
-    // Retry once through the regular live reader if the early page request
-    // was cancelled or its streaming body could not be parsed.
-    if (!Array.isArray(index)) index = await rest(params);
+    const mirror = first.type === 'mirror' ? first.mirror : await mirrorPromise;
+    if (mirror?.rows?.length) {
+      return {
+        items: toItems(mirror.rows),
+        source: 'mirror',
+        refresh: livePromise.then(index => Array.isArray(index) ? {
+          items: toItems(index), source: 'live'
+        } : null)
+      };
+    }
+    const index = first.type === 'live' ? first.index : await livePromise;
     if (!Array.isArray(index)) throw new Error('Public catalog unavailable');
-    // The live row is authoritative for status, price and both covers. Do not
-    // wait for the large static photo snapshot to render the public catalog.
-    const items = publicRows(index).map(row => normalizePhotos(row, url => url));
-    return { items, source: 'live' };
+    return { items: toItems(index), source: 'live' };
   }
 
   async function getDetail(slug) {
