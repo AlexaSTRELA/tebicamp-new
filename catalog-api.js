@@ -99,27 +99,18 @@ window.TB_CATALOG = (() => {
       if (!Array.isArray(index)) index = await rest(params);
       return Array.isArray(index) ? index : null;
     };
-    const livePromise = loadLive();
-    const mirrorPromise = snapshot();
-    const first = await Promise.race([
-      livePromise.then(index => ({ type: 'live', index })),
-      mirrorPromise.then(mirror => ({ type: 'mirror', mirror }))
-    ]);
     const toItems = rows => publicRows(rows).map(row => normalizePhotos(row, url => url));
-    if (first.type === 'live' && Array.isArray(first.index)) {
-      return { items: toItems(first.index), source: 'live' };
-    }
-    const mirror = first.type === 'mirror' ? first.mirror : await mirrorPromise;
+    // The local snapshot is served from tebicamp.ru and already contains
+    // mirrored image paths. Paint it first; the live database is revalidated
+    // in the background so a slow or stalled connection cannot block cards.
+    const mirror = await snapshot();
     if (mirror?.rows?.length) {
-      return {
-        items: toItems(mirror.rows),
-        source: 'mirror',
-        refresh: livePromise.then(index => Array.isArray(index) ? {
-          items: toItems(index), source: 'live'
-        } : null)
-      };
+      const refresh = loadLive().then(index => Array.isArray(index) ? {
+        items: toItems(index), source: 'live'
+      } : null);
+      return { items: toItems(mirror.rows), source: 'mirror', refresh };
     }
-    const index = first.type === 'live' ? first.index : await livePromise;
+    const index = await loadLive();
     if (!Array.isArray(index)) throw new Error('Public catalog unavailable');
     return { items: toItems(index), source: 'live' };
   }
