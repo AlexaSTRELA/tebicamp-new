@@ -10,11 +10,6 @@ window.TB_CATALOG = (() => {
     'check_groups', 'catalog_facts', 'catalog_meta', 'home_features', 'home_text', 'display_order',
     'expected_at', 'sold_at', 'created_at', 'updated_at'
   ];
-  const pageSize = 2;
-  const query = new URLSearchParams({
-    select: fields.join(','), is_published: 'eq.true', status: `in.(${statuses.join(',')})`,
-    order: 'slug.asc', limit: String(pageSize)
-  });
   const safeSlug = slug => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug || '');
   const seed = window.TEBICAMP_CATALOG_SEED || [];
   const photoFolder = '/storage/v1/object/public/catalog-photos/';
@@ -64,30 +59,40 @@ window.TB_CATALOG = (() => {
     }
   }
 
-  async function liveCatalog() {
-    // Small responses avoid connections that stall partway through the full catalog.
-    const deadline = Date.now() + 7000;
-    const pageQuery = new URLSearchParams(query);
-    const rows = [];
-    let lastSlug = '';
-    while (Date.now() < deadline) {
-      const page = await read(base + '/rest/v1/catalog_items?' + pageQuery, {
-        cache: 'no-store', headers: { apikey: publishableKey, Accept: 'application/json' }
-      }, readLiveRows, deadline - Date.now());
-      if (!Array.isArray(page)) return null;
-      rows.push(...page);
-      if (page.length < pageSize) {
-        return publicRows(rows).sort((a, b) =>
-          ((a.display_order ?? Infinity) - (b.display_order ?? Infinity)) ||
-          ((Date.parse(b.created_at) || 0) - (Date.parse(a.created_at) || 0)) ||
-          a.slug.localeCompare(b.slug));
-      }
-      const next = page.at(-1)?.slug;
-      if (!safeSlug(next) || next === lastSlug) return null;
-      lastSlug = next;
-      pageQuery.set('slug', 'gt.' + lastSlug);
+  function rest(params) {
+    const query = new URLSearchParams({
+      is_published: 'eq.true', status: 'in.(' + statuses.join(',') + ')', ...params
+    });
+    return read(base + '/rest/v1/catalog_items?' + query, {
+      cache: 'no-store', headers: { apikey: publishableKey, Accept: 'application/json' }
+    }, readLiveRows, 4500);
+  }
+
+  async function loadCatalog() {
+    const [index, mirror] = await Promise.all([
+      rest({ select: 'slug,updated_at', order: 'display_order.asc,created_at.desc,slug.asc' }),
+      snapshot()
+    ]);
+    if (!Array.isArray(index)) {
+      if (mirror) return { items: mirror.rows, source: 'mirror' };
+      throw new Error('Public catalog unavailable');
     }
-    return null;
+
+    const copies = new Map((mirror?.rows || []).map(row => [row.slug, row]));
+    let source = 'live';
+    const rows = await Promise.all(index.filter(row => safeSlug(row?.slug)).map(async entry => {
+      const copy = copies.get(entry.slug);
+      // A save changes updated_at. Only fetch full records newer than the mirror.
+      if (entry.updated_at && copy?.updated_at === entry.updated_at) return copy;
+      const current = await rest({ select: fields.join(','), slug: 'eq.' + entry.slug, limit: '1' });
+      if (!Array.isArray(current)) {
+        source = 'mirror';
+        return copy;
+      }
+      const row = publicRows(current).find(item => item.slug === entry.slug);
+      return row && normalizePhotos(row, url => mirror ? mirror.photo(url) : url);
+    }));
+    return { items: rows.filter(Boolean), source };
   }
 
   function normalizePhotos(row, resolve) {
@@ -145,16 +150,7 @@ window.TB_CATALOG = (() => {
 
   function load({ refresh = false } = {}) {
     if (refresh) snapshotRequest = catalogRequest = undefined;
-    catalogRequest ||= Promise.all([
-      liveCatalog(),
-      snapshot()
-    ]).then(([live, mirror]) => {
-      if (live) {
-        return { items: live.map(row => normalizePhotos(row, url => mirror ? mirror.photo(url) : url)), source: 'live' };
-      }
-      if (mirror) return { items: mirror.rows, source: 'mirror' };
-      throw new Error('Public catalog unavailable');
-    });
+    catalogRequest ||= loadCatalog();
     return catalogRequest;
   }
 
