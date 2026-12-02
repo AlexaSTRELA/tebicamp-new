@@ -24,7 +24,7 @@
    const crumb=$('.breadcrumbs span');if(crumb)crumb.textContent=item.name+' · '+item.year;
    const hero=$('#gallery'),track=$('#galleryTrack'),thumbs=$('#gallery .thumbs');
    clear(track);clear(thumbs);
-   const photos=(item.photos||[]).map(p=>typeof p==='string'?{url:p,thumb:p}:p).filter(p=>p.url);
+   const photos=(item.photos||[]).map(p=>typeof p==='string'?{url:p,thumb:p}:p).filter(p=>p?.url);
    if(!photos.length && item.cover_url)photos.push({url:item.cover_url,thumb:item.cover_url});
    photos.forEach((p,i)=>{
      const slide=node('div','gallery-slide');slide.id=i===0?'gallery-photo-cover':'gallery-photo-'+i;slide.tabIndex=-1;
@@ -92,7 +92,7 @@
    let item,all;
    try{[item,all]=await Promise.all([C.get(slug),C.list()]);}
    catch(err){console.warn('Ошибка загрузки каталога',err);item=null;all=[];}
-   if(!item && params.get('demo')==='1'){item=C.seed.find(i=>i.slug===slug)||null;all=C.mergePreview(all);}
+   if(!item && params.get('demo')==='1')item=C.seed.find(i=>i.slug===slug)||null;
    if(!item){$('#tb-load-message').textContent='Караван не найден. Вернитесь в каталог.';return;}
    update(item,all.length?all:(item.legacy_page?C.seed:[]));
  }catch(e){console.error(e);$('#tb-load-message').textContent='Не удалось загрузить карточку. Попробуйте обновить страницу.';}

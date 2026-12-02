@@ -144,7 +144,7 @@
   for(const item of items.slice().sort((a,b)=>(a.display_order||100)-(b.display_order||100))){const b=node('button','catalog-item'+(selectedSlug===item.slug?' active':''));b.type='button';b.appendChild(node('strong','',item.name||'Без названия'));b.appendChild(node('small','',({available:'В наличии',in_transit:'В пути',sold:'Продан',archived:'Архив'}[item.status]||'Черновик')+' · '+(item.year||'')+(item.is_published?' · Опубликован':' · Черновик')));b.addEventListener('click',()=>select(item.slug));root.appendChild(b);}}
  function renderForm(){for(const input of $$('[data-field]')){const k=input.dataset.field;let value;if(k==='short_description')value=state.lead||state.home_text||'';else if(k==='long_description')value=longDescription(state);else value=state[k];if(input.type==='checkbox')input.checked=!!value;else input.value=value??'';}
   $('#formTitle').textContent=state.name||'Новый караван';renderSpecs();renderEquipment();renderChecks();renderDocs();toggleArrival();renderPhotos();
-  const preview=$('#preview');preview.classList.toggle('hidden',!state.slug || (mode==='admin'&&!state.is_published));preview.href='caravan.html?slug='+encodeURIComponent(state.slug||'')+(mode==='demo'?'&demo=1':'');
+  const preview=$('#preview');preview.classList.toggle('hidden',!state.slug || (mode==='admin'&&!isPublic(state)));preview.href='caravan.html?slug='+encodeURIComponent(state.slug||'')+(mode==='demo'?'&demo=1':'');
  }
  function select(slug){selectedSlug=slug;state=clone(items.find(i=>i.slug===slug)||blank());original=clone(state);form=readForm(state);renderForm();renderList();message(mode==='admin'?'Изменения сохраняются только после нажатия «Сохранить караван».':'Демо-режим: можно менять поля и добавлять фотографии, но сохранение недоступно.');}
  function showApp(){
@@ -505,14 +505,40 @@
  $('#demoBtn').addEventListener('click',()=>{loginPending=false;$('#retryLoginBtn').classList.add('hidden');mode='demo';items=clone(C.seed);showApp();});
  $('#logout').addEventListener('click',async()=>{if(token){try{await request('/auth/v1/logout',{method:'POST'});}catch(e){}}token=null;refreshToken=null;user=null;sessionStorage.removeItem('tb_admin_session');location.reload();});
  $('#importBtn').addEventListener('click',async()=>{if(mode!=='admin')return;if(!confirm('Перенести три утверждённые карточки в базу? Уже существующие записи не будут перезаписаны.'))return;message('Переносим карточки…');try{for(const i of C.seed){const r=await request('/rest/v1/catalog_items?on_conflict=slug',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(i)});if(!r.ok)throw Error(i.name+': '+r.status+' '+(await r.text()).slice(0,160));}items=await getItems();$('#adminTools').classList.toggle('hidden',C.seed.every(s=>items.some(i=>i.slug===s.slug)));select(items[0]?.slug||'');message('Импорт завершён. Все три карточки в базе. Проверяйте их в тестовом каталоге.');}catch(e){message('Ошибка импорта: '+e.message,true);}});
- $('#caravanForm').addEventListener('submit',async e=>{e.preventDefault();if(mode!=='admin'){message('Сначала войдите как администратор, чтобы сохранить.',true);return;}
+ const isPublic=item=>item.is_published===true&&['available','in_transit','sold'].includes(item.status);
+ async function dispatchCatalogMirror(){
+  try{
+   const response=await request('/functions/v1/publish-catalog',{method:'POST'});
+   return response.status===202;
+  }catch(error){
+   console.warn('TeBiCamp catalog mirror:',error.message);
+   return false;
+  }
+ }
+ $('#caravanForm').addEventListener('submit',async e=>{e.preventDefault();if($('#saveBtn').disabled)return;if(mode!=='admin'){message('Сначала войдите как администратор, чтобы сохранить.',true);return;}
   if(!clean(state.name)||!state.year||!Number.isFinite(state.price_rub)){message('Заполните название, год и цену.',true);return;}
   if(state.is_published&&!state.photos.length){message('Для публикации добавьте хотя бы одну фотографию. Черновик можно сохранить без фото.',true);return;}
   const payload=makePayload();if(!C.safeSlug(payload.slug)){message('Не удалось создать адрес страницы. Проверьте название.',true);return;}
   if(payload.photos.some(p=>String(p.url||p).startsWith('blob:'))){message('Фотографии в демо нельзя сохранить. Загрузите их после входа.',true);return;}
+  const wasPublic=isPublic(original);
   message('Сохраняем…');$('#saveBtn').disabled=true;
   try{let r;if(original.id){r=await request('/rest/v1/catalog_items?id=eq.'+encodeURIComponent(original.id),{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(payload)});}else{r=await request('/rest/v1/catalog_items',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(payload)});}
-   if(!r.ok)throw Error('Ошибка сохранения '+r.status+': '+(await r.text()).slice(0,300));const rows=await r.json();items=await getItems();select(rows[0]?.slug||payload.slug);message('Сохранено. '+(payload.is_published?'Карточка опубликована в базе.':'Это черновик — на сайте не показывается.'));
+   if(!r.ok)throw Error('Ошибка сохранения '+r.status+': '+(await r.text()).slice(0,300));
+   const rows=await r.json();
+   const saved=Array.isArray(rows)&&rows.length===1?rows[0]:null;
+   if(!saved?.id||!C.safeSlug(saved.slug))throw Error('Сервер не подтвердил сохранение карточки.');
+   items=items.filter(item=>item.id!==saved.id).concat(saved);
+   select(saved.slug);
+   const published=isPublic(saved);
+   if(!published&&!wasPublic){message('Сохранено. Карточка скрыта с сайта.');return;}
+   const summary=published?'Карточка сохранена.':'Карточка снята с публикации.';
+   message(summary+' Запрашиваем обновление копии каталога…');
+   const queued=await dispatchCatalogMirror();
+   if(selectedSlug===saved.slug){
+    message(summary+(queued
+      ?' GitHub принял запрос на обновление копии каталога и фотографий.'
+      :' Запуск обновления копии не подтверждён. Она обновится при следующей успешной синхронизации.'));
+   }
   }catch(err){message(err.message,true);}finally{$('#saveBtn').disabled=false;}
  });
  try{const saved=JSON.parse(sessionStorage.getItem('tb_admin_session')||'null');if(!recoveryMode&&saved?.token&&saved?.refreshToken){token=saved.token;refreshToken=saved.refreshToken;user={email:saved.email||'Администратор'};resumeLogin();}}catch(e){}

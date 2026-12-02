@@ -100,17 +100,18 @@ def main():
         photos = row.get("photos") or []
         if not isinstance(photos, list):
             raise RuntimeError("Unexpected photo list")
-        for photo in photos:
+        for index, photo in enumerate(photos):
             if isinstance(photo, dict):
                 for field in ("url", "thumb"):
                     if field in photo:
                         photo[field] = mirror_photo(photo[field], slug, cache)
             elif isinstance(photo, str):
-                photos[photos.index(photo)] = mirror_photo(photo, slug, cache)
+                photos[index] = mirror_photo(photo, slug, cache)
             else:
                 raise RuntimeError("Unexpected photo format")
         count += len(photos)
     result = "/* Generated from public Supabase rows; photos served from tebicamp.ru. */\nwindow.TEBICAMP_CATALOG_DATA = " + json.dumps(rows, ensure_ascii=False, separators=(",", ":")) + ";\n"
+    result += "window.TEBICAMP_CATALOG_PHOTO_MIRRORS = " + json.dumps(cache, separators=(",", ":")) + ";\n"
     (ROOT / "catalog-data.js").write_text(result, encoding="utf-8")
     print(f"Published {len(rows)} caravans, {count} photo entries, {len(cache)} mirrored remote photo URLs", flush=True)
 

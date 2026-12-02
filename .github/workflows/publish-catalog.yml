@@ -10,15 +10,21 @@ on:
       - 'scripts/sync_catalog.py'
       - '.github/workflows/publish-catalog.yml'
 
+concurrency:
+  group: publish-catalog-main
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
 jobs:
   build-and-publish:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           persist-credentials: true
       - uses: actions/setup-python@v5
         with:
@@ -34,7 +40,8 @@ jobs:
           git add catalog-data.js assets/catalog/
           if ! git diff --cached --quiet; then
             git commit -m 'Sync public caravan catalog and locally hosted photos'
-            git push
+            git pull --rebase origin main
+            git push origin HEAD:main
           fi
 
 # Publication requested after the LMC gallery update on 2026-12-02.
