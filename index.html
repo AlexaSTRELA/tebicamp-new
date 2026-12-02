@@ -1893,6 +1893,30 @@ body{
 #caravanCards .tb-stock-loading{margin:18px 0;color:var(--muted);font-size:15px;line-height:1.5}
 @media(min-width:681px){#caravanCards .model{min-height:2.2em}}
 </style>
+<style id="tebicamp-order-sections">
+.order-section{background:#071c22;color:#f5fbfc;padding:72px 24px 78px}
+.order-wrap{max-width:1220px;margin:0 auto}
+.order-heading{max-width:720px;margin:0 auto 34px;text-align:center}
+.order-heading .eyebrow,.order-service-highlight .eyebrow{color:#65d4d8;text-transform:uppercase;letter-spacing:.13em;font-weight:800;font-size:13px;margin:0 0 10px}
+.order-heading h2{font-size:clamp(30px,4vw,48px);line-height:1.08;margin:0 0 14px}
+.order-heading p{font-size:17px;line-height:1.55;color:#c1d0d3;margin:0}
+.order-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.order-card{min-height:290px;display:flex;flex-direction:column;border:1px solid rgba(152,206,209,.2);border-radius:20px;background:linear-gradient(145deg,#12343b,#0d292f);overflow:hidden}
+.order-card__icon{height:92px;display:flex;align-items:center;padding:22px 24px;background:linear-gradient(115deg,rgba(49,169,174,.22),rgba(7,28,34,0))}
+.order-card__icon svg{width:48px;height:48px;fill:none;stroke:#77dce0;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.order-card__body{padding:7px 24px 24px;display:flex;flex:1;flex-direction:column;align-items:flex-start}
+.order-tag{color:#72d9dc;font-size:13px;font-weight:800;letter-spacing:.04em}
+.order-card h3{font-size:22px;line-height:1.2;margin:8px 0 10px}
+.order-card p{color:#c1d0d3;font-size:15px;line-height:1.55;margin:0 0 22px}
+.order-card__link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:auto;padding:0 17px;border-radius:999px;border:1px solid #45bec4;color:#f5fbfc;font-weight:750;text-decoration:none}
+.order-card__link:hover{background:#45bec4;color:#071c22}
+.order-service-highlight{display:grid;grid-template-columns:minmax(280px,.86fr) minmax(0,1.14fr);gap:clamp(28px,5vw,70px);align-items:center;padding:64px max(24px,calc((100vw - 1200px)/2));background:#0b252c;color:#f5fbfc}
+.order-service-highlight>img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:22px}
+.order-service-highlight__copy h3{font-size:clamp(27px,3.2vw,40px);line-height:1.12;margin:0 0 16px}
+.order-service-highlight__copy p{font-size:17px;line-height:1.65;color:#c1d0d3;margin:0 0 24px;max-width:650px}
+@media(max-width:800px){.order-section{padding:54px 18px 58px}.order-grid{grid-template-columns:1fr;gap:14px}.order-card{min-height:0}.order-card__icon{height:75px}.order-card__body{padding:2px 20px 20px}.order-service-highlight{grid-template-columns:1fr;padding:48px 20px;gap:24px}.order-service-highlight>img{max-width:520px;justify-self:center}}
+@media(max-width:700px){.order-service-highlight{display:none}.order-heading{text-align:left;margin-bottom:26px}.order-heading p{font-size:16px}.order-card h3{font-size:20px}.order-card p{font-size:15px}}
+</style>
 </head>
 <body>
 <section class="hero" id="home">
@@ -2013,6 +2037,29 @@ body{
 <div aria-hidden="true" class="pager"><span class="active"></span><span></span></div>
 </div>
 </section>
+<section aria-labelledby="order-title" class="order-section" id="order">
+<div class="order-wrap">
+<div class="order-heading">
+<div class="eyebrow">Индивидуальный подбор</div>
+<h2 id="order-title">Караваны под заказ</h2>
+<p>Подберём и привезём караван из Европы с учётом ваших планов, бюджета и автомобиля.</p>
+</div>
+<div class="order-grid">
+<article class="order-card">
+<div aria-hidden="true" class="order-card__icon"><svg viewBox="0 0 48 48"><path d="M8 31V18a4 4 0 0 1 4-4h24a4 4 0 0 1 4 4v13M6 31h36v7H6zM12 38v4m24-4v4M14 24h20M16 19v5m16-5v5"/></svg></div>
+<div class="order-card__body"><span class="order-tag">Для семьи</span><h3>Больше места для всех</h3><p>Найдём удобную планировку с нужным количеством спальных мест и местом для отдыха всей семьи.</p><a class="order-card__link open-contact-modal" data-caravan="Подбор семейного каравана под заказ" data-open-contact="1" href="#contacts">Обсудить подбор</a></div>
+</article>
+<article class="order-card">
+<div aria-hidden="true" class="order-card__icon"><svg viewBox="0 0 48 48"><path d="M24 7v34M10 15l28 18M10 33l28-18M18 9l6 4 6-4M18 39l6-4 6 4M8 20l5 4-1 7M40 20l-5 4 1 7M14 11l1 7-6 3M34 37l-1-7 6-3"/></svg></div>
+<div class="order-card__body"><span class="order-tag">Для зимы</span><h3>Комфорт в холодный сезон</h3><p>Подберём варианты для межсезонья и зимних поездок, учитывая отопление и утепление каравана.</p><a class="order-card__link open-contact-modal" data-caravan="Подбор зимнего каравана под заказ" data-open-contact="1" href="#contacts">Обсудить подбор</a></div>
+</article>
+<article class="order-card">
+<div aria-hidden="true" class="order-card__icon"><svg viewBox="0 0 48 48"><path d="M6 32h3l3-12h22l5 12h3v7H6zM13 20l3-7h14l4 7M14 32h20M14 39v3m20-3v3"/><circle cx="16" cy="32" r="3"/><circle cx="32" cy="32" r="3"/></svg></div>
+<div class="order-card__body"><span class="order-tag">Под ваш автомобиль</span><h3>Подходящая масса и размер</h3><p>Учтём допустимую массу прицепа для вашего автомобиля, категорию прав и ваши маршруты.</p><a class="order-card__link open-contact-modal" data-caravan="Подбор каравана под автомобиль" data-open-contact="1" href="#contacts">Обсудить подбор</a></div>
+</article>
+</div>
+</div>
+</section>
 <section aria-label="О нас" class="about-approved" id="about">
 <div class="about-approved__inner">
 <div aria-labelledby="about-mobile-title" class="about-mobile mobile-only mobile-section about-mobile-v5">
@@ -2057,13 +2104,17 @@ body{
 <article class="service-card-v4"><div class="service-photo-v4"><img alt="Караваны в наличии" src="assets-01/img_d9f6b1e177b12c853fa0.avif"/></div><div class="service-body-v4"><h3>Караваны в наличии</h3><p>Только проверенные караваны из Европы, которые уже находятся у нас и готовы к продаже.</p></div></article>
 <article class="service-card-v4"><div class="service-photo-v4"><img alt="Доставка по России" src="assets-01/img_fe071450a0f81e7b94ce.avif"/></div><div class="service-body-v4"><h3>Доставка по России</h3><p>Организуем доставку купленного каравана в ваш регион.</p></div></article>
 <article class="service-card-v4"><div class="service-photo-v4"><img alt="Дополнительное оборудование" src="assets-01/img_26f09b28330bdba246ba.avif"/></div><div class="service-body-v4"><h3>Дополнительное оборудование</h3><p>Устанавливаем солнечные панели, аккумуляторы, инверторы и другое оборудование.</p></div></article>
-<article class="service-card-v4"><div class="service-photo-v4"><img alt="Поддержка после покупки" src="assets-01/img_206585000494024d17cd.avif"/></div><div class="service-body-v4"><h3>Поддержка после покупки</h3><p>Остаёмся на связи, консультируем по эксплуатации и помогаем разобраться с техникой каравана.</p></div></article>
+<article class="service-card-v4"><div class="service-photo-v4"><img alt="Поддержка после покупки" src="assets-01/img_206585000494024d17cd.avif"/></div><div class="service-body-v4"><h3>Поддержка после покупки</h3><p>Остаёмся на связи, консультируем по эксплуатации и помогаем разобраться с техникой каравана.</p></div></article><article class="service-card-v4"><div class="service-photo-v4"><img alt="Подбор каравана из Европы под ваши запросы — иллюстрация" src="assets-01/order-service-square-20261202.jpg" loading="lazy" decoding="async"/></div><div class="service-body-v4"><h3>Подбор каравана из Европы</h3><p>Учитываем ваши пожелания, бюджет, состав семьи и автомобиль.</p></div></article>
 </div>
 <a class="open-contact-modal mobile-cta" data-open-contact="1" href="#contacts">Связаться с нами →</a>
 </div>
 </div>
 <img alt="Что мы делаем: караваны в наличии, доставка по России, дополнительное оборудование и поддержка после покупки." class="services-approved__visual" src="assets-01/img_24ffc30cdf6d1b2f469b.avif"/>
-<a aria-label="Связаться с нами" class="open-contact-modal services-approved__contact" data-open-contact="1" href="#contacts">Связаться с нами</a>
+<a aria-label="Связаться с нами" class="open-contact-modal services-approved__contact" data-open-contact="1" href="#contacts">Связаться с нами</a><div class="order-service-highlight">
+<img alt="Иллюстрация подбора каравана из Европы: караван и автомобиль у горного озера" src="assets-01/order-service-square-20261202.jpg" loading="lazy" decoding="async"/>
+<div class="order-service-highlight__copy"><div class="eyebrow">Под заказ</div><h3>Подберём караван из Европы под ваши запросы</h3><p>Расскажите, куда планируете ездить, кто будет путешествовать и какой автомобиль будет буксировать караван. Подберём подходящие варианты и поможем разобраться с характеристиками.</p><a class="btn primary open-contact-modal" data-caravan="Подбор каравана из Европы под запрос" data-open-contact="1" href="#contacts">Обсудить подбор</a></div>
+</div>
+
 <div class="services-approved__semantic">
 <h2 id="services-title">Что мы делаем</h2>
 <p>Мы привозим качественные, надёжные, чистые и уютные караваны, чтобы вы могли отправиться в путешествие сразу после покупки.</p>
@@ -2075,6 +2126,8 @@ body{
 <p>Устанавливаем солнечные панели, аккумуляторы, инверторы и другое оборудование.</p>
 <h3>Поддержка после покупки</h3>
 <p>Остаёмся на связи, консультируем по эксплуатации и помогаем разобраться с техникой каравана.</p>
+<h3>Подбор каравана из Европы</h3>
+<p>Подбираем караван под ваши запросы, бюджет, состав семьи и автомобиль.</p>
 </div>
 </div>
 </section>
