@@ -1857,7 +1857,6 @@ body{
 <link rel="stylesheet" href="portrait-fit.css?v=20261111-square-1">
 <style id="tebicamp-stock-uniform">
 /* The static card is only a cloning template, never public inventory. */
-#caravanCards > article.card:has(> a.card-full-link[href="solifer.html"]){display:none!important}
 #caravanCards .photo,#caravanCards .photo.tb-portrait-frame{aspect-ratio:16/9!important;height:auto!important;min-height:0!important;max-height:none!important;flex:0 0 auto;overflow:hidden}
 #caravanCards .photo img{width:100%!important;height:100%!important;display:block;object-position:center}
 #caravanCards .photo.tb-portrait-frame img{object-fit:contain!important}
@@ -1966,7 +1965,7 @@ body{
 </div>
 <div class="carousel-shell">
 <button aria-label="Предыдущие караваны" class="nav prev" type="button">‹</button>
-<div class="cards" id="caravanCards"><p class="tb-stock-loading" role="status">Загружаем актуальные караваны…</p><!-- Для добавления нового каравана: скопируйте любую карточку article.card, замените фото/текст/цену и при необходимости data-detail-* атрибуты. Кнопка «Подробнее» будет автоматически открывать карточку на сайте. -->
+<template id="caravanCardTemplate">
 <article class="card" data-detail-badges="В наличии||Зимний" data-detail-features="Максимальная масса: 1450 кг||ALDE: жидкостное отопление||Тёплый пол и радиаторы по периметру||Газовый бойлер 12 л||Бак чистой воды 40 л||Солнечная панель 150 Вт||Палатка||Без пробега по РФ" data-detail-key="solifer-finlandia-630" data-detail-price="1 750 000 ₽" data-detail-question="Здравствуйте! Интересует Solifer Finlandia 630 · 2005." data-detail-summary="Финский скандинавский караван для поездок в холодное время года и комфортного отдыха в межсезонье. Жидкостное отопление ALDE, тёплый пол и радиаторы по периметру делают салон особенно уютным." data-detail-title="Solifer Finlandia 630 · 2005">
 <a class="card-full-link" href="solifer.html" aria-label="Открыть страницу каравана Solifer Finlandia 630 · 2005"></a><div class="photo"><img alt="Solifer Finlandia 630" src="assets-01/img_e6f441decff27d3d03d9.avif"/>
 <div class="badge-row"><span class="badge"><span class="dot"></span>В наличии</span><span class="badge type-winter">Зимний</span></div></div>
@@ -1974,6 +1973,8 @@ body{
 <p class="template-text">Финский скандинавский караван. ALDE: жидкостное отопление, тёплый пол, радиаторы по периметру. Газовый бойлер 12 л. Бак чистой воды 40 л. Без пробега по РФ.</p><p class="price">1 750 000 ₽</p>
 <div class="actions"><a class="btn primary" href="solifer.html" rel="" target="">Подробнее <span>→</span></a>
 <a class="btn open-contact-modal secondary" data-caravan="Solifer Finlandia 630" data-open-contact="1" href="#contacts">◉  Задать вопрос</a></div></div></article>
+</template>
+<div class="cards" id="caravanCards" aria-busy="true"><p class="tb-stock-loading" role="status">Загружаем актуальные караваны…</p>
 
 
 </div>
@@ -2441,8 +2442,8 @@ const stars=[...document.querySelectorAll('.tb-rv-star')],rating=document.getEle
 const form=document.getElementById('tbRvForm'),err=document.getElementById('tbRvError'),submit=document.getElementById('tbRvSubmit');function fail(x){err.textContent=x;err.classList.add('show')}form.onsubmit=async e=>{e.preventDefault();err.classList.remove('show');if(!clab.value)return fail('Выберите караван.');if(!cid.value&&!manual.value.trim())return fail('Укажите модель каравана.');if(!rating.value)return fail('Поставьте оценку.');submit.disabled=true;submit.textContent='Отправляем…';try{const fd=new FormData;fd.append('name',document.getElementById('tbRvName').value.trim());fd.append('city',document.getElementById('tbRvCity').value.trim());fd.append('caravan_id',cid.value);fd.append('manual_caravan',manual.value.trim());fd.append('rating',rating.value);fd.append('review_text',document.getElementById('tbRvText').value.trim());fd.append('consent',document.getElementById('tbRvConsent').checked?'true':'false');fd.append('company_website',document.getElementById('tbRvHp').value);if(photo.files[0])fd.append('photo',photo.files[0]);const r=await fetch(U+'/functions/v1/submit-review',{method:'POST',headers:{apikey:K},body:fd});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'Не удалось отправить отзыв.');document.getElementById('tbRvFormView').style.display='none';document.getElementById('tbRvSuccess').classList.add('show')}catch(x){fail(x.message||'Не удалось отправить отзыв.')}finally{submit.disabled=false;submit.textContent='Отправить отзыв'}};loadReviews();loadCaravans()})();</script>
 <script src="catalog-seed.js?v=20261109-sold"></script>
 <script src="portrait-fit.js?v=20261111-square-1"></script>
-<script src="catalog-api.js?v=20261202-live-4"></script>
-<script src="home-catalog.js?v=20261109-sold"></script>
+<script src="catalog-api.js?v=20261202-summary-5"></script>
+<script src="home-catalog.js?v=20261202-uniform"></script>
 <script src="sold-history.js?v=20261109-archive"></script>
 <script src="sold-catalog.js?v=20261109-photo-viewer2"></script>
   <!-- Отслеживание переходов на Авито -->

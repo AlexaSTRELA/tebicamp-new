@@ -5,7 +5,7 @@
  const root=document.getElementById('caravanCards');
  if(!root)return;
  const node=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=String(text);return e;};
- const originals=[...root.querySelectorAll('article.card')];
+ const originals=[...(document.getElementById('caravanCardTemplate')?.content.querySelectorAll('article.card') || root.querySelectorAll('article.card'))];
  const templates=new Map(originals.map(el=>[el.querySelector('a.card-full-link')?.getAttribute('href'),el.cloneNode(true)]));
  const fallback=originals[0]?.cloneNode(true);
  function iconFor(label){
@@ -41,16 +41,19 @@
    const summary=el.querySelector('.template-text');if(summary)summary.textContent=item.home_text||item.lead||'';
    const strip=el.querySelector('.feature-strip');
    const seed=(C.seed||[]).find(x=>x.slug===item.slug);
-   const sameFeatures=seed&&JSON.stringify(seed.home_features||[])===JSON.stringify(item.home_features||[]);
+   const sameFeatures=templates.has(item.legacy_page)&&seed&&JSON.stringify(seed.home_features||[])===JSON.stringify(item.home_features||[]);
    if(strip&&!sameFeatures){strip.replaceChildren();for(const label of (item.home_features||[]).slice(0,4)){const sp=node('span','feature');sp.append(iconFor(label),document.createTextNode(label));strip.appendChild(sp);}}
    const primary=el.querySelector('.actions a.primary');if(primary)primary.href=link;
    const contact=el.querySelector('.actions .open-contact-modal');if(contact)contact.dataset.caravan=item.name;
    return el;
  }
  try{
-   let items=await C.list();
+   const {items: loaded,source}=await C.load();
+   let items=loaded;
    items=items.filter(x=>x.is_published!==false&&(x.status==='available'||x.status==='in_transit'));
    const nodes=items.map(make).filter(Boolean);
+   root.setAttribute('aria-busy','false');
+   if(source==='mirror')for(const el of nodes){const badge=el.querySelector('.badge-row .badge');if(badge)badge.textContent='Наличие уточняйте';}
    if(nodes.length)root.replaceChildren(...nodes);
    else root.replaceChildren(node('p','', 'Сейчас нет опубликованных караванов в наличии. Следите за обновлениями.'));
    // Keep desktop carousel dots in sync when the number of caravans changes.
@@ -70,6 +73,7 @@
    } else root.dispatchEvent(new Event('scroll'));
  }catch(err){
    console.warn('TEBICAMP: ошибка загрузки караванов',err);
+   root.setAttribute('aria-busy','false');
    root.replaceChildren(node('p','', 'Не удалось обновить наличие караванов. Попробуйте обновить страницу или свяжитесь с нами.'));
  }
 })();

@@ -83,6 +83,7 @@
      const body=node('div','similar-body');appendText(body,'div','similar-status','В наличии');appendText(body,'h3','',i.name);appendText(body,'p','',i.year+(i.max_weight?' · '+i.max_weight:''));appendText(body,'strong','',C.money(i.price_rub));a.appendChild(body);similar.appendChild(a);
    });
    const simsec=$('.similar-section');if(simsec)simsec.hidden=!similar.children.length;
+   if(item.detail_stale){const note=node('p','lead','Показана сохранённая копия части фотографий и описания. Актуальность можно уточнить у нас.');hero.querySelector('.price')?.after(note);}
    if(typeof window.tebicampInitGallery==='function')window.tebicampInitGallery();
    document.body.classList.add('tb-ready');
  }
@@ -90,10 +91,10 @@
    const params=new URLSearchParams(location.search);const slug=params.get('slug');
    if(!slug){$('#tb-load-message').textContent='Не указан караван. Вернитесь в каталог.';return;}
    let item,all;
-   try{[item,all]=await Promise.all([C.get(slug),C.list()]);}
+   try{[item,all]=await Promise.all([C.get(slug),C.list().catch(()=>[])]);}
    catch(err){console.warn('Ошибка загрузки каталога',err);item=null;all=[];}
    if(!item && params.get('demo')==='1')item=C.seed.find(i=>i.slug===slug)||null;
    if(!item){$('#tb-load-message').textContent='Караван не найден. Вернитесь в каталог.';return;}
-   update(item,all.length?all:(item.legacy_page?C.seed:[]));
+   update(item,all);
  }catch(e){console.error(e);$('#tb-load-message').textContent='Не удалось загрузить карточку. Попробуйте обновить страницу.';}
 })();

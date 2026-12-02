@@ -14,10 +14,10 @@ header{position:sticky;top:0;z-index:30;background:rgba(6,21,24,.82);backdrop-fi
 </style><style>
 .catalog-offline[hidden]{display:none}.catalog-offline{width:min(1180px,calc(100% - 40px));margin:0 auto 20px;padding:16px 18px;border:1px solid rgba(240,205,126,.48);background:rgba(240,205,126,.08);border-radius:12px;color:#f7e8c9;font-size:14px;line-height:1.55}.catalog-offline a{color:#86f4ef;font-weight:700;text-decoration:underline}.catalog-offline strong{font-weight:800}@media(max-width:620px){.catalog-offline{width:calc(100% - 28px);font-size:12px}}
 </style><link rel="stylesheet" href="portrait-fit.css?v=20261111-square-1">
-</head><body><header><div class="wrap header-inner"><a aria-label="Теория большого кемпинга" class="brand" href="index.html"><div class="logo-mark">ТБК</div><div class="brand-text"><div class="brand-name">Теория большого кемпинга</div><div class="brand-sub">Караваны из Европы</div></div></a><div class="count">Караваны в наличии</div></div></header>
+<style id="tebicamp-uniform-catalog-media">.card-media,.card-media.tb-portrait-frame{width:100%;aspect-ratio:16/9!important;height:auto!important;min-height:0!important;max-height:none!important;align-self:start}.card-media img{object-fit:contain!important}</style></head><body><header><div class="wrap header-inner"><a aria-label="Теория большого кемпинга" class="brand" href="index.html"><div class="logo-mark">ТБК</div><div class="brand-text"><div class="brand-name">Теория большого кемпинга</div><div class="brand-sub">Караваны из Европы</div></div></a><div class="count">Караваны в наличии</div></div></header>
 <main><section class="hero"><div class="wrap"><div class="eyebrow">Актуальное наличие</div><h1>Караваны в наличии</h1><p>Актуальные караваны с фотографиями, ценами и характеристиками. Откройте карточку модели, чтобы посмотреть комплектацию и подробное описание.</p><div class="hero-note"><span>Проверены перед продажей</span><span>Документы готовы</span><span>Можно приехать на осмотр</span></div></div></section><section class="wrap grid" id="dynamicCatalog"><p>Загружаем каталог…</p></section><section class="cta"><div class="wrap"><div class="cta-box"><div><h3>Не знаете, какой караван подойдёт?</h3><p>Расскажите, какой у вас автомобиль, сколько человек будет путешествовать и как планируете использовать караван. Поможем сравнить варианты.</p></div><div class="actions"><a class="btn primary" href="tel:+79261611143">Позвонить</a><a class="btn secondary" href="https://t.me/Mikhail_Igoshev">Telegram</a></div></div></div></section></main>
 <footer><div class="wrap footer-inner"><span>© 2026 Теория большого кемпинга</span><span>Караваны · путешествия · жизнь на колёсах</span></div></footer><script src="portrait-fit.js?v=20261111-square-1"></script>
-<script src="catalog-api.js?v=20261202-live-4"></script>
+<script src="catalog-api.js?v=20261202-summary-5"></script>
 <script>
 /* TEBICAMP V51.2: мгновенный предварительный показ + фоновое обновление. */
 (()=>{
@@ -51,7 +51,7 @@ header{position:sticky;top:0;z-index:30;background:rgba(6,21,24,.82);backdrop-fi
    const fragment=document.createDocumentFragment();
    available.forEach((item,index)=>{
      const a=n('a','caravan-card');
-     a.href=live?C.href(item):(item.legacy_page||C.href(item));
+     a.href=C.href(item);
      a.setAttribute('aria-label','Открыть '+item.name);
      const media=n('div','card-media');
      const photoUrl=item.cover_url||item.photos?.[0]?.url||'';
@@ -92,7 +92,7 @@ header{position:sticky;top:0;z-index:30;background:rgba(6,21,24,.82);backdrop-fi
    showNotice('Проверяем актуальность. ','Цены и наличие уточняются по базе данных.');
    try{
      const {items,source}=await loading;
-     render(items,'live');
+     render(items,source==='mirror'?'offline':'live');
      if(source==='mirror')showNotice('Показана последняя опубликованная копия. ','Актуальные цены и наличие можно уточнить у нас.',true);
      else notice.hidden=true;
    }catch(error){

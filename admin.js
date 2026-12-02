@@ -508,11 +508,12 @@
  const isPublic=item=>item.is_published===true&&['available','in_transit','sold'].includes(item.status);
  async function dispatchCatalogMirror(){
   try{
-   const response=await request('/functions/v1/publish-catalog',{method:'POST'});
-   return response.status===202;
+   const response=await request('/functions/v1/publish-catalog',{method:'POST',body:'{}'});
+   if(response.status===202)return {ok:true};
+   return {ok:false,status:response.status};
   }catch(error){
    console.warn('TeBiCamp catalog mirror:',error.message);
-   return false;
+   return {ok:false,status:0};
   }
  }
  $('#caravanForm').addEventListener('submit',async e=>{e.preventDefault();if($('#saveBtn').disabled)return;if(mode!=='admin'){message('Сначала войдите как администратор, чтобы сохранить.',true);return;}
@@ -535,9 +536,9 @@
    message(summary+' Запрашиваем обновление копии каталога…');
    const queued=await dispatchCatalogMirror();
    if(selectedSlug===saved.slug){
-    message(summary+(queued
+    message(summary+(queued.ok
       ?' GitHub принял запрос на обновление копии каталога и фотографий.'
-      :' Запуск обновления копии не подтверждён. Она обновится при следующей успешной синхронизации.'));
+      :' Сохранено в базе. Копия для сайта пока не обновлена'+(queued.status?' (код '+queued.status+')':' (нет ответа сервера)')+'.'));
    }
   }catch(err){message(err.message,true);}finally{$('#saveBtn').disabled=false;}
  });

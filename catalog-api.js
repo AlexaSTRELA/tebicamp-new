@@ -68,31 +68,55 @@ window.TB_CATALOG = (() => {
     }, readLiveRows, 4500);
   }
 
+  // List pages need only public summaries. Request complete photo arrays and
+  // descriptions independently, only when opening a caravan.
+  const listFields = [
+    'slug','legacy_page','name','year','price_rub','status','is_published','is_winter',
+    'no_russia_mileage','max_weight','cover_url','home_cover_url','lead','catalog_facts',
+    'catalog_meta','home_features','home_text','display_order','expected_at',
+    'sold_at','created_at','updated_at'
+  ];
   async function loadCatalog() {
     const [index, mirror] = await Promise.all([
-      rest({ select: 'slug,updated_at', order: 'display_order.asc,created_at.desc,slug.asc' }),
+      rest({ select: listFields.join(','), order: 'display_order.asc,created_at.desc,slug.asc' }),
       snapshot()
     ]);
     if (!Array.isArray(index)) {
       if (mirror) return { items: mirror.rows, source: 'mirror' };
       throw new Error('Public catalog unavailable');
     }
+    const copies = new Map((mirror?.rows || []).map(row => [row.slug,row]));
+    const items = publicRows(index).map(row => {
+      const copy = copies.get(row.slug);
+      const current = normalizePhotos(row, url => mirror ? mirror.photo(url) : url);
+      // Do not let an old snapshot override live price, status or cover.
+      const photos = copy?.updated_at === row.updated_at ? copy.photos : [];
+      return {...current, photos};
+    });
+    return { items, source: 'live' };
+  }
 
-    const copies = new Map((mirror?.rows || []).map(row => [row.slug, row]));
-    let source = 'live';
-    const rows = await Promise.all(index.filter(row => safeSlug(row?.slug)).map(async entry => {
-      const copy = copies.get(entry.slug);
-      // A save changes updated_at. Only fetch full records newer than the mirror.
-      if (entry.updated_at && copy?.updated_at === entry.updated_at) return copy;
-      const current = await rest({ select: fields.join(','), slug: 'eq.' + entry.slug, limit: '1' });
-      if (!Array.isArray(current)) {
-        source = 'mirror';
-        return copy;
-      }
-      const row = publicRows(current).find(item => item.slug === entry.slug);
-      return row && normalizePhotos(row, url => mirror ? mirror.photo(url) : url);
-    }));
-    return { items: rows.filter(Boolean), source };
+  async function getDetail(slug) {
+    if (!safeSlug(slug)) return null;
+    const [result, mirror] = await Promise.all([
+      rest({ select: fields.join(','), slug: 'eq.' + slug, limit: '1' }),
+      snapshot()
+    ]);
+    if (Array.isArray(result)) {
+      const row = publicRows(result).find(item => item.slug === slug);
+      return row ? normalizePhotos(row, url => mirror ? mirror.photo(url) : url) : null;
+    }
+    const copy = mirror?.rows.find(row => row.slug === slug);
+    const list = await load();
+    const current = list.items.find(row => row.slug === slug);
+    if (!current) return null;
+    // A failed detail read may retain the mirrored description, never an old status or cover.
+    const matching = copy?.updated_at === current.updated_at;
+    if (matching) return copy;
+    const oldPhotos = copy?.photos || [];
+    const cover = current.cover_url || current.home_cover_url;
+    const photos = cover ? [{url:cover,thumb:cover},...oldPhotos.filter(p=>p.url!==cover)] : oldPhotos;
+    return {...copy,...current,photos,detail_stale:true};
   }
 
   function normalizePhotos(row, resolve) {
@@ -155,7 +179,7 @@ window.TB_CATALOG = (() => {
   }
 
   const list = async () => (await load()).items.slice();
-  const get = async slug => safeSlug(slug) ? (await load()).items.find(row => row.slug === slug) || null : null;
+  const get = getDetail;
   const money = n => (Number(n) || 0).toLocaleString('ru-RU') + ' ₽';
   const href = item => 'caravan.html?slug=' + encodeURIComponent(item.slug);
   return { seed, list, get, load, snapshot, money, href, safeSlug };
