@@ -2,8 +2,24 @@
 (async()=>{
  'use strict';
  const C=window.TB_CATALOG;
- const root=document.getElementById('caravanCards');
- if(!root)return;
+ let root=document.getElementById('caravanCards');
+ if(!root || !document.querySelector('#caravans .pager')){
+   await new Promise(resolve=>{
+     const observer=new MutationObserver(()=>{
+       root=document.getElementById('caravanCards');
+       if(root && document.querySelector('#caravans .pager')){
+         observer.disconnect();
+         resolve();
+       }
+     });
+     observer.observe(document.documentElement,{childList:true,subtree:true});
+     root=document.getElementById('caravanCards');
+     if(root && document.querySelector('#caravans .pager')){
+       observer.disconnect();
+       resolve();
+     }
+   });
+ }
  const node=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=String(text);return e;};
  const originals=[...(document.getElementById('caravanCardTemplate')?.content.querySelectorAll('article.card') || root.querySelectorAll('article.card'))];
  const templates=new Map(originals.map(el=>[el.querySelector('a.card-full-link')?.getAttribute('href'),el.cloneNode(true)]));

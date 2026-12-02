@@ -94,14 +94,11 @@ window.TB_CATALOG = (() => {
         const response = await warmRequest;
         if (response?.ok) index = await readLiveRows(response);
       } catch {}
-    } else {
-      index = await rest(params);
     }
-    if (!Array.isArray(index)) {
-      const mirror = await snapshot();
-      if (mirror) return { items: mirror.rows, source: 'mirror' };
-      throw new Error('Public catalog unavailable');
-    }
+    // Retry once through the regular live reader if the early page request
+    // was cancelled or its streaming body could not be parsed.
+    if (!Array.isArray(index)) index = await rest(params);
+    if (!Array.isArray(index)) throw new Error('Public catalog unavailable');
     // The live row is authoritative for status, price and both covers. Do not
     // wait for the large static photo snapshot to render the public catalog.
     const items = publicRows(index).map(row => normalizePhotos(row, url => url));
