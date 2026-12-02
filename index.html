@@ -2010,6 +2010,9 @@ body{
 <div aria-hidden="true" class="pager"><span class="active"></span><span></span></div>
 </div>
 </section>
+<script src="catalog-seed.js?v=20261109-sold"></script>
+<script src="catalog-api.js?v=20261202-live-8"></script>
+<script src="home-catalog.js?v=20261202-uniform-early"></script>
 <section aria-label="О нас" class="about-approved" id="about">
 <div class="about-approved__inner">
 <div aria-labelledby="about-mobile-title" class="about-mobile mobile-only mobile-section about-mobile-v5">
@@ -2467,10 +2470,7 @@ const sel=document.getElementById('tbRvSelect'),btn=document.getElementById('tbR
 async function loadCaravans(){try{const r=await fetch(U+'/rest/v1/caravans?status=eq.sold&is_review_selectable=eq.true&select=id,name,year&order=display_order.asc',{headers:{apikey:K}});if(!r.ok)throw 0;const rows=await r.json();menu.innerHTML='';for(const x of rows){const b=escNode('button','tb-rv-opt');b.type='button';b.dataset.id=x.id;b.dataset.label=x.name+(x.year?' · '+x.year:'');b.append(escNode('strong','',x.name),escNode('small','',(x.year?x.year+' · ':'')+'Проданный караван'));b.onclick=()=>choose(b);menu.append(b)}addManual()}catch(e){menu.innerHTML='';menu.append(escNode('div','', 'Не удалось загрузить список.'));addManual('Указать караван вручную')}}function addManual(label='Моего каравана нет в списке'){const b=escNode('button','tb-rv-opt');b.type='button';b.dataset.manual='1';b.dataset.label=label;b.append(escNode('strong','',label),escNode('small','','Указать модель вручную'));b.onclick=()=>choose(b);menu.append(b)}
 const stars=[...document.querySelectorAll('.tb-rv-star')],rating=document.getElementById('tbRvRating');stars.forEach(s=>s.onclick=()=>{rating.value=s.dataset.r;stars.forEach(q=>q.classList.toggle('active',+q.dataset.r<=+rating.value))});const photo=document.getElementById('tbRvPhoto');photo.onchange=()=>{if(photo.files[0]){document.getElementById('tbRvUploadTitle').textContent='Фотография выбрана';document.getElementById('tbRvUploadSub').textContent=photo.files[0].name}};
 const form=document.getElementById('tbRvForm'),err=document.getElementById('tbRvError'),submit=document.getElementById('tbRvSubmit');function fail(x){err.textContent=x;err.classList.add('show')}form.onsubmit=async e=>{e.preventDefault();err.classList.remove('show');if(!clab.value)return fail('Выберите караван.');if(!cid.value&&!manual.value.trim())return fail('Укажите модель каравана.');if(!rating.value)return fail('Поставьте оценку.');submit.disabled=true;submit.textContent='Отправляем…';try{const fd=new FormData;fd.append('name',document.getElementById('tbRvName').value.trim());fd.append('city',document.getElementById('tbRvCity').value.trim());fd.append('caravan_id',cid.value);fd.append('manual_caravan',manual.value.trim());fd.append('rating',rating.value);fd.append('review_text',document.getElementById('tbRvText').value.trim());fd.append('consent',document.getElementById('tbRvConsent').checked?'true':'false');fd.append('company_website',document.getElementById('tbRvHp').value);if(photo.files[0])fd.append('photo',photo.files[0]);const r=await fetch(U+'/functions/v1/submit-review',{method:'POST',headers:{apikey:K},body:fd});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'Не удалось отправить отзыв.');document.getElementById('tbRvFormView').style.display='none';document.getElementById('tbRvSuccess').classList.add('show')}catch(x){fail(x.message||'Не удалось отправить отзыв.')}finally{submit.disabled=false;submit.textContent='Отправить отзыв'}};loadReviews();loadCaravans()})();</script>
-<script src="catalog-seed.js?v=20261109-sold"></script>
 <script src="portrait-fit.js?v=20261111-square-1"></script>
-<script src="catalog-api.js?v=20261202-live-7"></script>
-<script src="home-catalog.js?v=20261202-uniform"></script>
 <script src="sold-history.js?v=20261109-archive"></script>
 <script src="sold-catalog.js?v=20261109-photo-viewer2"></script>
   <!-- Отслеживание переходов на Авито -->
