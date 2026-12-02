@@ -61,8 +61,8 @@ ym(111944756, 'init', {
     priority: 'high'
   }).then(response => {
     if (!response.ok) throw new Error('Catalog HTTP ' + response.status);
-    return response.json();
-  }).catch(() => null).finally(() => clearTimeout(timeout));
+    return response;
+  }).catch(() => null);
 })();
 </script>
 <title>Теория большого кемпинга — караваны из Европы</title>

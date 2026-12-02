@@ -90,7 +90,10 @@ window.TB_CATALOG = (() => {
     const warmRequest = window.TB_CATALOG_WARM_REQUEST;
     if (warmRequest) {
       window.TB_CATALOG_WARM_REQUEST = null;
-      try { index = await warmRequest; } catch {}
+      try {
+        const response = await warmRequest;
+        if (response?.ok) index = await readLiveRows(response);
+      } catch {}
     } else {
       index = await rest(params);
     }
