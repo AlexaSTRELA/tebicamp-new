@@ -17,6 +17,11 @@ window.TB_CATALOG = (() => {
   const uuidPhoto = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\.(?:jpe?g|png|webp|avif)$/i;
   let snapshotRequest, catalogRequest;
 
+  // A page restored from the back-forward cache must re-read changed inventory.
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) window.location.reload();
+  });
+
   function publicRows(rows) {
     if (!Array.isArray(rows)) throw new Error('Invalid public catalog');
     return rows.filter(row => row?.is_published === true && statuses.includes(row.status) && safeSlug(row.slug));
@@ -77,22 +82,18 @@ window.TB_CATALOG = (() => {
     'sold_at','created_at','updated_at'
   ];
   async function loadCatalog() {
-    const [index, mirror] = await Promise.all([
-      rest({ select: listFields.join(','), order: 'display_order.asc,created_at.desc,slug.asc' }),
-      snapshot()
-    ]);
+    const index = await rest({
+      select: listFields.join(','),
+      order: 'display_order.asc,created_at.desc,slug.asc'
+    });
     if (!Array.isArray(index)) {
+      const mirror = await snapshot();
       if (mirror) return { items: mirror.rows, source: 'mirror' };
       throw new Error('Public catalog unavailable');
     }
-    const copies = new Map((mirror?.rows || []).map(row => [row.slug,row]));
-    const items = publicRows(index).map(row => {
-      const copy = copies.get(row.slug);
-      const current = normalizePhotos(row, url => mirror ? mirror.photo(url) : url);
-      // Do not let an old snapshot override live price, status or cover.
-      const photos = copy?.updated_at === row.updated_at ? copy.photos : [];
-      return {...current, photos};
-    });
+    // The live row is authoritative for status, price and both covers. Do not
+    // wait for the large static photo snapshot to render the public catalog.
+    const items = publicRows(index).map(row => normalizePhotos(row, url => url));
     return { items, source: 'live' };
   }
 
@@ -168,7 +169,7 @@ window.TB_CATALOG = (() => {
   }
 
   function snapshot() {
-    snapshotRequest ||= read('catalog-data.js', { cache: 'no-cache' }, async response => parseSnapshot(await response.text()));
+    snapshotRequest ||= read('catalog-data.js?refresh=' + Date.now(), { cache: 'no-store' }, async response => parseSnapshot(await response.text()));
     return snapshotRequest;
   }
 
