@@ -66,10 +66,10 @@ window.TB_CATALOG = (() => {
 
   function rest(params) {
     const query = new URLSearchParams({
-      is_published: 'eq.true', status: 'in.(' + statuses.join(',') + ')', ...params
+      is_published: 'eq.true', status: 'in.(' + statuses.join(',') + ')', apikey: publishableKey, ...params
     });
     return read(base + '/rest/v1/catalog_items?' + query, {
-      cache: 'no-store', headers: { apikey: publishableKey, Accept: 'application/json' }
+      cache: 'no-store', headers: { Accept: 'application/json' }
     }, readLiveRows, 4500);
   }
 
